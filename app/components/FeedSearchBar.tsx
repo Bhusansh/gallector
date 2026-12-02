@@ -1,0 +1,110 @@
+"use client";
+
+export const FEED_CATEGORIES = [
+  "Discover",
+  "Cameras & Tech",
+  "Vehicles",
+  "Coins & Currency",
+  "Watches",
+  "Books",
+  "Toys & Figures",
+  "Nature & Fossils",
+  "Family Legacy",
+] as const;
+
+export type SearchScope = "Collections" | "Objects" | "Collectors";
+
+interface FeedSearchBarProps {
+  searchQuery: string;
+  onSearchChange: (value: string) => void;
+  scope: SearchScope;
+  onScopeChange: (scope: SearchScope) => void;
+  activeCategory: string;
+  onCategoryChange: (category: string) => void;
+}
+
+export default function FeedSearchBar({
+  searchQuery,
+  onSearchChange,
+  scope,
+  onScopeChange,
+  activeCategory,
+  onCategoryChange,
+}: FeedSearchBarProps) {
+  return (
+    <section className="bg-[#000000] py-4 sm:py-6">
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-10 space-y-6">
+        {/* Centered Dribbble-style Search Bar */}
+        <div className="mx-auto max-w-2xl">
+          <div className="flex items-center border border-white/20 bg-[#0B0B0B] focus-within:border-[#D4AF37] transition-colors">
+            <span className="pl-4 pr-2.5 text-[#8A8A8A]" aria-hidden="true">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              >
+                <circle cx="7" cy="7" r="5" />
+                <line x1="11" y1="11" x2="14.5" y2="14.5" />
+              </svg>
+            </span>
+
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder={`Search ${scope.toLowerCase()}...`}
+              aria-label="Search feed"
+              className="w-full bg-transparent py-3.5 pr-3 text-sm text-[#FFFFFF] placeholder:text-[#6E6E6E] focus:outline-none"
+            />
+
+            <select
+              value={scope}
+              onChange={(e) => onScopeChange(e.target.value as SearchScope)}
+              aria-label="Search scope"
+              className="border-l border-white/15 bg-[#0B0B0B] px-3.5 py-3.5 text-xs text-[#D8D4CC] focus:outline-none cursor-pointer"
+            >
+              <option value="Collections">Collections</option>
+              <option value="Objects">Objects</option>
+              <option value="Collectors">Collectors</option>
+            </select>
+
+            <button
+              type="button"
+              onClick={() => {
+                const el = document.getElementById("feed");
+                el?.scrollIntoView({ behavior: "smooth" });
+              }}
+              className="px-5 py-3.5 bg-[#D4AF37] hover:bg-[#E5C24F] text-[#000000] text-xs font-semibold transition-colors cursor-pointer shrink-0"
+            >
+              Search
+            </button>
+          </div>
+        </div>
+
+        {/* Category Filter Strip */}
+        <div className="no-scrollbar flex items-center justify-start lg:justify-center gap-2 overflow-x-auto pb-1">
+          {FEED_CATEGORIES.map((category) => {
+            const active = activeCategory === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => onCategoryChange(category)}
+                className={`shrink-0 px-4 py-2 text-xs font-medium transition-colors cursor-pointer border ${
+                  active
+                    ? "bg-[#D4AF37] border-[#D4AF37] text-[#000000]"
+                    : "bg-[#080808] border-white/15 text-[#9A9A9A] hover:border-white/35 hover:text-[#FFFFFF]"
+                }`}
+              >
+                {category}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
