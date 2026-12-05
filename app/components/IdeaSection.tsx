@@ -35,6 +35,10 @@ export default function IdeaSection() {
             <h2 className="mt-3 font-display text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.1] text-[#FFFFFF]">
               A dedicated home for what you collect.
             </h2>
+            <p className="mt-5 border-l-2 border-[#D4AF37] pl-4 text-sm sm:text-base leading-relaxed text-[#E5E2DC]">
+              If someone can collect it, display it, preserve it, or take pride
+              in owning it, it belongs on Gallector.
+            </p>
           </motion.div>
 
           <motion.div

@@ -138,16 +138,16 @@ export default function Header({
                   Explore
                 </Link>
                 <Link
-                  href="/#about"
+                  href="/profile"
                   className="text-sm text-[#9A9A9A] hover:text-[#FFFFFF] transition-colors"
                 >
-                  About
+                  Profile
                 </Link>
                 <Link
-                  href="#contact"
-                  className="text-sm text-[#9A9A9A] hover:text-[#FFFFFF] transition-colors"
+                  href="/collections/new"
+                  className="text-sm text-[#D4AF37] hover:text-[#FFFFFF] transition-colors"
                 >
-                  Contact
+                  + New Collection
                 </Link>
               </>
             ) : (
@@ -321,18 +321,25 @@ export default function Header({
                         </div>
                         <div className="flex flex-col gap-2 text-xs">
                           <Link
-                            href="/home"
+                            href="/profile"
+                            onClick={() => setActivePanel(null)}
+                            className="py-1.5 text-[#D4AF37] hover:underline underline-offset-4"
+                          >
+                            View Collector Profile →
+                          </Link>
+                          <Link
+                            href="/collections/new"
                             onClick={() => setActivePanel(null)}
                             className="py-1.5 text-[#F5F1E8] hover:text-[#D4AF37]"
                           >
-                            Collector Feed →
+                            + Create New Collection →
                           </Link>
                           <Link
-                            href="/"
+                            href="/home"
                             onClick={() => setActivePanel(null)}
                             className="py-1.5 text-[#9A9A9A] hover:text-[#FFFFFF]"
                           >
-                            Public Showcase →
+                            Discovery Feed →
                           </Link>
                         </div>
                       </div>
@@ -431,6 +438,20 @@ export default function Header({
                       className="text-sm text-[#F5F1E8] py-1"
                     >
                       Explore Feed
+                    </Link>
+                    <Link
+                      href="/profile"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="text-sm text-[#F5F1E8] py-1"
+                    >
+                      Collector Profile
+                    </Link>
+                    <Link
+                      href="/collections/new"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="text-sm text-[#D4AF37] py-1"
+                    >
+                      + New Collection
                     </Link>
                   </>
                 ) : (

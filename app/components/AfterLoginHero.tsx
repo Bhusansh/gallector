@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
 
 interface AfterLoginHeroProps {
@@ -26,6 +27,21 @@ export default function AfterLoginHero({ handle }: AfterLoginHeroProps) {
             Explore collections by category, follow curators, and document the
             stories behind every object.
           </p>
+
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/collections/new"
+              className="px-6 py-2.5 bg-[#D4AF37] hover:bg-[#E5C24F] text-[#000000] text-xs font-semibold transition-colors"
+            >
+              + New Collection
+            </Link>
+            <Link
+              href="/profile"
+              className="px-6 py-2.5 border border-white/25 text-xs font-medium text-[#FFFFFF] hover:border-[#D4AF37] hover:text-[#D4AF37] transition-colors"
+            >
+              Collector Profile
+            </Link>
+          </div>
         </motion.div>
       </div>
     </section>

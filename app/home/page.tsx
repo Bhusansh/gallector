@@ -9,163 +9,19 @@ import CollectionFeed, { FeedItem } from "../components/CollectionFeed";
 import LoadMoreFloating from "../components/LoadMoreFloating";
 import Footer from "../components/Footer";
 import { useCollectorAuth } from "@/lib/supabase/useAuth";
-
-const ALL_FEED_ITEMS: FeedItem[] = [
-  {
-    id: "f1",
-    title: "Industrial Rangefinders & Lenses",
-    category: "Cameras & Tech",
-    collector: "m_leica_archive",
-    initials: "ML",
-    itemsCount: 64,
-    likes: 128,
-  },
-  {
-    id: "f2",
-    title: "1:64 Diecast Grand Prix Legends",
-    category: "Vehicles",
-    collector: "apex_miniatures",
-    initials: "AM",
-    itemsCount: 218,
-    likes: 94,
-  },
-  {
-    id: "f3",
-    title: "Commonwealth Silver & Mint Errors",
-    category: "Coins & Currency",
-    collector: "numisma_vault",
-    initials: "NV",
-    itemsCount: 112,
-    likes: 76,
-  },
-  {
-    id: "f4",
-    title: "Mechanical Chronograph Field Watches",
-    category: "Watches",
-    collector: "calibre_notes",
-    initials: "CN",
-    itemsCount: 29,
-    likes: 152,
-  },
-  {
-    id: "f5",
-    title: "First-Edition Architectural Monographs",
-    category: "Books",
-    collector: "folio_press",
-    initials: "FP",
-    itemsCount: 83,
-    likes: 110,
-  },
-  {
-    id: "f6",
-    title: "Early Brick Phones & Prototypes",
-    category: "Cameras & Tech",
-    collector: "signal_museum",
-    initials: "SM",
-    itemsCount: 47,
-    likes: 88,
-  },
-  {
-    id: "f7",
-    title: "Devonian Trilobites & Crystal Strata",
-    category: "Nature & Fossils",
-    collector: "strata_keeper",
-    initials: "SK",
-    itemsCount: 95,
-    likes: 141,
-  },
-  {
-    id: "f8",
-    title: "Grandfather’s Maritime Instruments",
-    category: "Family Legacy",
-    collector: "harbor_heirloom",
-    initials: "HH",
-    itemsCount: 36,
-    likes: 163,
-  },
-  {
-    id: "f9",
-    title: "1980s Diecast Robots & Tin Toys",
-    category: "Toys & Figures",
-    collector: "mecha_vault",
-    initials: "MV",
-    itemsCount: 54,
-    likes: 67,
-  },
-  {
-    id: "f10",
-    title: "Japanese Railway Models N-Scale",
-    category: "Vehicles",
-    collector: "ekiden_tracks",
-    initials: "ET",
-    itemsCount: 132,
-    likes: 82,
-  },
-  {
-    id: "f11",
-    title: "Pre-War Banknotes & Postal Covers",
-    category: "Coins & Currency",
-    collector: "stamp_folio",
-    initials: "SF",
-    itemsCount: 175,
-    likes: 59,
-  },
-  {
-    id: "f12",
-    title: "Analog Synthesizers & Tape Decks",
-    category: "Cameras & Tech",
-    collector: "oscillator_room",
-    initials: "OR",
-    itemsCount: 22,
-    likes: 119,
-  },
-  {
-    id: "f13",
-    title: "Signed Science Fiction Hardcovers",
-    category: "Books",
-    collector: "nebula_shelf",
-    initials: "NS",
-    itemsCount: 68,
-    likes: 105,
-  },
-  {
-    id: "f14",
-    title: "Diver Bezels & Vintage Tool Watches",
-    category: "Watches",
-    collector: "deep_dial",
-    initials: "DD",
-    itemsCount: 41,
-    likes: 134,
-  },
-  {
-    id: "f15",
-    title: "Baltic Amber & Botanical Specimens",
-    category: "Nature & Fossils",
-    collector: "herbarium_lab",
-    initials: "HL",
-    itemsCount: 79,
-    likes: 91,
-  },
-  {
-    id: "f16",
-    title: "Handwritten Family Recipe Books",
-    category: "Family Legacy",
-    collector: "hearth_archive",
-    initials: "HA",
-    itemsCount: 19,
-    likes: 147,
-  },
-];
+import { useGallectorStore } from "@/lib/useGallectorStore";
 
 const PAGE_SIZE = 8;
 
 export default function HomeFeedPage() {
   const router = useRouter();
   const { user, loading, signOut } = useCollectorAuth();
+  const { collections, items } = useGallectorStore(user?.handle);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [scope, setScope] = useState<SearchScope>("Collections");
   const [activeCategory, setActiveCategory] = useState("Discover");
+  const [activeSubcategory, setActiveSubcategory] = useState("All");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [loadingMore, setLoadingMore] = useState(false);
 
@@ -175,24 +31,58 @@ export default function HomeFeedPage() {
     }
   }, [loading, user, router]);
 
+  const feedItems: FeedItem[] = useMemo(() => {
+    return collections
+      .filter((col) => col.privacy === "public")
+      .map((col) => {
+        const count = items.filter((it) => it.collectionId === col.id).length;
+        return {
+          id: col.id,
+          title: col.title,
+          category: col.mainCategory,
+          subcategory: col.subcategory,
+          collector: col.ownerHandle,
+          initials: col.ownerInitials,
+          itemsCount: count,
+          likes: col.likes,
+        };
+      });
+  }, [collections, items]);
+
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return ALL_FEED_ITEMS.filter((item) => {
+    return feedItems.filter((item) => {
       const matchesCategory =
         activeCategory === "Discover" || item.category === activeCategory;
       if (!matchesCategory) return false;
+
+      const matchesSub =
+        activeSubcategory === "All" || item.subcategory === activeSubcategory;
+      if (!matchesSub) return false;
+
       if (!q) return true;
 
       if (scope === "Collectors") {
         return item.collector.toLowerCase().includes(q);
       }
+      if (scope === "Objects") {
+        const matchingItem = items.some(
+          (it) =>
+            it.collectionId === item.id &&
+            (it.name.toLowerCase().includes(q) ||
+              it.brand.toLowerCase().includes(q) ||
+              it.model.toLowerCase().includes(q))
+        );
+        return matchingItem || item.title.toLowerCase().includes(q);
+      }
       return (
         item.title.toLowerCase().includes(q) ||
         item.category.toLowerCase().includes(q) ||
+        (item.subcategory && item.subcategory.toLowerCase().includes(q)) ||
         item.collector.toLowerCase().includes(q)
       );
     });
-  }, [searchQuery, scope, activeCategory]);
+  }, [feedItems, items, searchQuery, scope, activeCategory, activeSubcategory]);
 
   const visibleItems = filteredItems.slice(0, visibleCount);
   const hasMore = visibleCount < filteredItems.length;
@@ -202,7 +92,7 @@ export default function HomeFeedPage() {
     setTimeout(() => {
       setVisibleCount((prev) => prev + PAGE_SIZE);
       setLoadingMore(false);
-    }, 250);
+    }, 220);
   };
 
   const handleLogout = async () => {
@@ -235,6 +125,11 @@ export default function HomeFeedPage() {
           activeCategory={activeCategory}
           onCategoryChange={(cat) => {
             setActiveCategory(cat);
+            setVisibleCount(PAGE_SIZE);
+          }}
+          activeSubcategory={activeSubcategory}
+          onSubcategoryChange={(sub) => {
+            setActiveSubcategory(sub);
             setVisibleCount(PAGE_SIZE);
           }}
         />
